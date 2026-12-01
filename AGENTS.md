@@ -6,7 +6,10 @@ Relations is an Elixir library for reusable graph recipes. The first backend is
 Relate. Relatex owns the native bindings and database lifecycle. Relations uses
 its public Elixir API through the `relatex` 0.1.x Hex package.
 
-The project is in bootstrap. When adding a recipe, document what the calling
+Relations.Evidence records and recalls agent tool results. Its live Lemieux
+example runs with `elixir examples/lemieux_evidence.exs`.
+
+When adding a recipe, document what the calling
 application supplies, what it can customize, and what the recipe returns.
 Give each recipe an executable example. Keep native client changes in Relatex.
 
