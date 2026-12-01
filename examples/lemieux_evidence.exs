@@ -32,7 +32,7 @@ defmodule RelationsExample.Recall do
 end
 
 defmodule RelationsExample do
-  alias Relations.Evidence
+  alias Relations.{Evidence, Stores}
   alias RelationsExample.Recall
 
   def run do
@@ -40,7 +40,12 @@ defmodule RelationsExample do
     File.mkdir!(root)
 
     try do
-      {:ok, runtime} = Lemieux.Supervisor.start_link(name: __MODULE__.Agents)
+      children = [
+        {Lemieux.Supervisor, name: __MODULE__.Agents},
+        {Stores, name: __MODULE__.Workspaces, root: Path.join(root, "graphs"), max_open: 2}
+      ]
+
+      {:ok, runtime} = Supervisor.start_link(children, strategy: :one_for_one)
 
       try do
         verify_recall!(root)
@@ -55,7 +60,6 @@ defmodule RelationsExample do
   defp verify_recall!(root) do
     specimen = random_id()
     fixture = Path.join(root, "observation.txt")
-    graph = Path.join(root, "graph")
     File.write!(fixture, "specimen=#{specimen}\n")
 
     first = ask(root, [Lemieux.Tools.Read], "Use read on observation.txt. Report the specimen.")
@@ -74,17 +78,21 @@ defmodule RelationsExample do
       raise "The first agent did not read the generated specimen"
     end
 
-    with_database(graph, fn db -> {:ok, ^evidence} = Evidence.record(db, evidence) end)
+    {:ok, db} = Stores.open(__MODULE__.Workspaces, "lab")
+    {:ok, ^evidence} = Evidence.record(db, evidence)
+    {:ok, other_db} = Stores.open(__MODULE__.Workspaces, "other-lab")
+    :not_found = Evidence.fetch(other_db, first.session_id, evidence.call_id)
+
+    :ok = Stores.close(__MODULE__.Workspaces, "lab")
     File.rm!(fixture)
+    {:ok, reopened} = Stores.open(__MODULE__.Workspaces, "lab")
 
     second =
-      with_database(graph, fn db ->
-        ask(
-          root,
-          [%Recall{db: db, session_id: first.session_id}],
-          "Call recall_evidence. Report the exact specimen value from the returned observation."
-        )
-      end)
+      ask(
+        root,
+        [%Recall{db: reopened, session_id: first.session_id}],
+        "Call recall_evidence. Report the exact specimen value from the returned observation."
+      )
 
     [recalled] = JSON.decode!(tool_result!(second, "recall_evidence")["output"])
 
@@ -102,16 +110,6 @@ defmodule RelationsExample do
 
     IO.puts("Recorded #{evidence.tool} call #{evidence.call_id} from #{first.session_id}")
     IO.puts("Fresh session #{second.session_id} recalled #{specimen} from the reopened graph")
-  end
-
-  defp with_database(path, fun) do
-    {:ok, db} = Relatex.start_link(database: path)
-
-    try do
-      fun.(db)
-    after
-      :ok = Relatex.stop(db)
-    end
   end
 
   defp ask(cwd, tools, prompt) do
