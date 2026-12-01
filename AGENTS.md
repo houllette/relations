@@ -9,6 +9,12 @@ its public Elixir API through the `relatex` 0.1.x Hex package.
 Relations.Evidence records and recalls agent tool results. Its live Lemieux
 example runs with `elixir examples/lemieux_evidence.exs`.
 
+Relations.Stores coordinates workspace keys, the open-store limit and local
+owner supervision. Route graph operations to the returned Relatex owner. Keep
+per-connection admission in Relatex and graph durability and transactions in
+Relate. The host supplies authorization, partitioning and deployment policy.
+The README describes the full ownership boundary.
+
 When adding a recipe, document what the calling
 application supplies, what it can customize, and what the recipe returns.
 Give each recipe an executable example. Keep native client changes in Relatex.

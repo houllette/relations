@@ -1,6 +1,6 @@
 # Relations
 
-Relations gives Elixir applications reusable graph recipes for [Relate](https://relatedb.ai/). Its first recipe, `Relations.Evidence`, records what a tool actually returned and lets another process or agent recall it later, with the original call ID, arguments and outcome. The application owns the database through [Relatex](https://hex.pm/packages/relatex).
+Relations gives Elixir applications reusable graph recipes for [Relate](https://relatedb.ai/). Use `Relations.Evidence` to record and recall a tool result with its provenance. Use `Relations.Stores` when one application needs a local graph per workspace. Both use the embedded [Relatex client](https://hex.pm/packages/relatex).
 
 ## Record a tool result
 
@@ -46,6 +46,82 @@ IO.puts(entry.output)
 
 An exact lookup returns `:not_found` for an unknown call. Session recall returns an empty list when the page is exhausted. Pages sort by call ID in ascending string order, with an exclusive cursor, a default size of 50 and a maximum of 100. Each page reads the current graph. See the `Relations.Evidence` module documentation for the graph labels and properties you can query from your own application.
 
+## Manage multiple workspaces
+
+Mount one store manager in your application's supervision tree. Use a persistent
+root directory dedicated to that manager. Workspace keys are nonempty UTF-8
+strings of at most 127 bytes. The key is encoded as a directory name, so
+separators in keys stay inside the root.
+
+```elixir
+children = [
+  {Relations.Stores,
+   name: MyApp.Workspaces,
+   root: "/var/lib/my_app/graphs",
+   max_open: 16,
+   relatex_options: [statement_timeout: 5_000]}
+]
+```
+
+After the application authorizes access to the workspace, pass its stable key
+to `open/2`. Concurrent opens for that workspace share a Relatex owner.
+Queries go directly to the returned owner. Workspaces use separate databases,
+so two workspaces can use identical session and call IDs independently.
+
+```elixir
+{:ok, db} = Relations.Stores.open(MyApp.Workspaces, "project-42")
+{:ok, entries} = Relations.Evidence.recall(db, "run-17", limit: 10)
+```
+
+At capacity, opening an additional workspace returns `{:error, :capacity}`.
+Existing workspaces remain available. Once its users have finished,
+`Relations.Stores.close(MyApp.Workspaces, "project-42")` frees a slot and
+leaves the graph on disk. A later open recovers it. Reacquire the PID after an
+owner restarts. The limit counts open stores; size the graphs and the host's
+aggregate memory separately. The workspace capacity error comes from Relations.
+For contention within one open store, configure the Relatex client's admission
+policy. With a Relatex version that supports `:max_in_flight`, pass it through
+`relatex_options`. Relatex 0.1.0 accepts `:statement_timeout` and serializes
+requests on its connection. A statement timeout applies to engine execution.
+
+## Who owns what?
+
+| Component | Responsibility |
+| --- | --- |
+| Host application | Chooses the workspace boundary and persistent root, authenticates the caller, authorizes access before handing out a PID, and decides which tool data to retain. It runs the supervision tree and sets backup, restore, host recovery and overload policies. |
+| Relations | Routes a workspace key to one supervised local owner and limits active workspaces. Its recipes define graph labels and relationships, validate inputs and specify behaviors such as evidence idempotence and conflict handling. |
+| Relatex, the Elixir client | Opens the native database, owns its connection and converts Elixir values and engine errors. Queries and transaction batches share that connection. Client-level request admission belongs here. `relatex_options` configures the installed client for each workspace. |
+| Relate, the embedded database engine | Executes Cypher and enforces constraints, isolation, commit and rollback. It owns the on-disk format, store locking, write-ahead log, checkpoints and crash recovery on the available storage. |
+
+Persist facts a later process should recover and traverse, such as a session,
+a tool call, its observation, and the relationship to a domain fact it supports.
+Put related records in the same workspace when they need a shared transaction
+or traversal. Keep owner PIDs, admission tickets, waiting callers and supervision
+state in OTP, where they are rebuilt with each process lifetime. Keep credentials
+and access decisions in the host application's authorization system.
+
+Combining results across workspaces takes application code. Each open graph
+must fit in RAM. The manager operates on one BEAM node; backups or replication
+and failover across hosts require a separate deployment design. [Relate deployment limits](https://relatedb.ai/docs/concepts/where-relate-fits/)
+
+### When to use Broadway
+
+A direct tool call needs its query result or commit outcome. Relatex can bound
+outstanding calls per open store. An event consumer receives a message from a source, records it, then
+acknowledges delivery.
+A host that ingests tool results from RabbitMQ, SQS or another supported source
+can use Broadway for producer demand, batching and acknowledgements. Mount the
+pipeline in the host's supervision tree and route authorized workspace keys
+through `Relations.Stores`. [Broadway pipeline documentation](https://hexdocs.pm/broadway/Broadway.html)
+
+Use stable session and call IDs from the source message. Treat a successful
+`Evidence.record/2` as ready for acknowledgement. If the consumer dies after
+the commit and the source redelivers, recording the same evidence succeeds
+again. Send capacity and admission refusals through the source's bounded
+retry policy. Conflicting content for an existing ID needs the host's failure
+policy. Redelivery and durable buffering depend on the source and acknowledger.
+Relations and Relatex can both be used directly without a Broadway dependency.
+
 ## Run the live Lemieux example
 
 From this checkout, start Ollama with a tool-capable model installed, then run the example. It defaults to `qwen3.8:27b`. Set `RELATIONS_OLLAMA_MODEL` to select another installed tag.
@@ -54,7 +130,7 @@ From this checkout, start Ollama with a tool-capable model installed, then run t
 elixir examples/lemieux_evidence.exs
 ```
 
-The first agent reads a random specimen from a temporary file. The example records the tool result, closes the database and removes the source file. A second agent with a fresh transcript can only call the session-scoped recall tool. The script checks the reported specimen and its provenance against the original tool result. Lemieux is installed by the example and adds no runtime dependency to a consuming application.
+The first agent reads a random specimen from a temporary file. The example records the tool result in one workspace, checks a second workspace for isolation, closes the first store and removes the source file. A second agent with a fresh transcript can only call the session-scoped recall tool. The script checks the reported specimen and its provenance against the original tool result. Lemieux is installed by the example and adds no runtime dependency to a consuming application.
 
 ## Development
 
