@@ -79,10 +79,9 @@ Existing workspaces remain available. Once its users have finished,
 leaves the graph on disk. A later open recovers it. Reacquire the PID after an
 owner restarts. The limit counts open stores; size the graphs and the host's
 aggregate memory separately. The workspace capacity error comes from Relations.
-For contention within one open store, configure the Relatex client's admission
-policy. With a Relatex version that supports `:max_in_flight`, pass it through
-`relatex_options`. Relatex 0.1.0 accepts `:statement_timeout` and serializes
-requests on its connection. A statement timeout applies to engine execution.
+For contention within one open store, set `relatex_options: [max_in_flight: 16]`
+to bound outstanding operations. Relatex 0.2.x returns a retryable
+`Relatex.Overloaded` error when that store is full. A statement timeout applies to engine execution.
 
 ## Who owns what?
 
