@@ -31,3 +31,6 @@ erl_crash.dump
 /priv/static/assets/
 /priv/static/cache_manifest.json
 .claude/settings.local.json
+relations-*.tar
+
+/priv/plts/
