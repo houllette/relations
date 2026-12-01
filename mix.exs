@@ -13,7 +13,7 @@ defmodule Relations.MixProject do
       package: [
         licenses: ["MIT"],
         links: %{"GitHub" => @source_url},
-        files: ~w(lib mix.exs README.md LICENSE .formatter.exs)
+        files: ~w(lib examples mix.exs README.md LICENSE .formatter.exs)
       ],
       docs: [main: "readme", extras: ["README.md"]],
       deps: deps(),
