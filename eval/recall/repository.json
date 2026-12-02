@@ -1,0 +1,122 @@
+{
+  "revision": "ac46e38",
+  "topics": [
+    {
+      "id": "page",
+      "file": "lib/relations/evidence.ex",
+      "lines": [
+        113,
+        118
+      ],
+      "query": "What cursor and default page length should I use to resume reading a session's prior calls?"
+    },
+    {
+      "id": "conflict",
+      "file": "lib/relations/evidence.ex",
+      "lines": [
+        78,
+        83
+      ],
+      "query": "Two workers reuse the same call ID with different result text. What should the second writer expect?"
+    },
+    {
+      "id": "metadata",
+      "file": "lib/relations/evidence.ex",
+      "lines": [
+        5,
+        11
+      ],
+      "query": "Can nested tool metadata use atom keys, and how do I record an unsuccessful call?"
+    },
+    {
+      "id": "layout",
+      "file": "lib/relations/evidence.ex",
+      "lines": [
+        25,
+        33
+      ],
+      "query": "Which edge should I follow from a stored tool call to its raw observation?"
+    },
+    {
+      "id": "names",
+      "file": "lib/relations/stores.ex",
+      "lines": [
+        28,
+        32
+      ],
+      "query": "How does a workspace containing a slash become a safe directory name on a case-insensitive Mac?"
+    },
+    {
+      "id": "owner",
+      "file": "lib/relations/stores.ex",
+      "lines": [
+        19,
+        26
+      ],
+      "query": "The database owner crashed. How do I obtain a usable PID for the same project?"
+    },
+    {
+      "id": "default",
+      "file": "lib/relations/stores.ex",
+      "lines": [
+        5,
+        8
+      ],
+      "query": "If I omit max_open, how many workspaces may be active at once?"
+    },
+    {
+      "id": "close",
+      "file": "lib/relations/stores.ex",
+      "lines": [
+        123,
+        129
+      ],
+      "query": "Will closing a workspace free its slot and erase its files?"
+    },
+    {
+      "id": "overload",
+      "file": "README.md",
+      "lines": [
+        82,
+        86
+      ],
+      "query": "Which setting limits pending operations on one connection, and can the caller retry a refusal?"
+    },
+    {
+      "id": "ack",
+      "file": "README.md",
+      "lines": [
+        118,
+        124
+      ],
+      "query": "When can a queue consumer acknowledge a tool result if delivery can repeat after a crash?"
+    },
+    {
+      "id": "example-model",
+      "file": "README.md",
+      "lines": [
+        126,
+        132
+      ],
+      "query": "How do I point the live evidence demo at a different installed Ollama model?"
+    },
+    {
+      "id": "dependency",
+      "file": "mix.exs",
+      "lines": [
+        28,
+        31
+      ],
+      "query": "The old project used Relatex 0.2.0. What dependency requirement should I declare now?",
+      "prior": "20a3c82"
+    }
+  ],
+  "negatives": [
+    "What idle TTL makes the workspace store manager automatically evict an owner?",
+    "Which KMS key encrypts the tool output at rest?",
+    "How many milliseconds of backoff should I use on the third overload retry?",
+    "What fixed number of RabbitMQ redeliveries triggers the dead-letter queue?",
+    "Which OAuth provider authenticates the operator before workspace open?",
+    "Which region holds the disaster recovery replica?"
+  ]
+}

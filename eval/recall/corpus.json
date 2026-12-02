@@ -1,0 +1,714 @@
+{
+  "topics": [
+    {
+      "id": "webhook-out",
+      "family": "webhooks",
+      "split": "dev",
+      "subject": "Outbound webhook delivery",
+      "alias": "partner callback redelivery ladder",
+      "description": "Time between attempts when sending a notification to a partner endpoint.",
+      "previous": "30 seconds",
+      "value": "83 seconds",
+      "queries": [
+        "Set the outbound webhook delivery interval.",
+        "A subscriber's endpoint missed our event. How long until we send it again?",
+        "The callback redelivery ladder is being replaced. What interval applies now?"
+      ]
+    },
+    {
+      "id": "webhook-in",
+      "family": "webhooks",
+      "split": "dev",
+      "subject": "Inbound webhook deduplication",
+      "alias": "receiver replay ledger",
+      "description": "Keep the ID of a notification we receive to suppress duplicate processing.",
+      "previous": "1 hour",
+      "value": "31 hours",
+      "queries": [
+        "How long does inbound webhook deduplication last?",
+        "For how long can the receiver recognize a repeated notice from a sender?",
+        "Update the receiver replay ledger expiry."
+      ]
+    },
+    {
+      "id": "webhook-audit",
+      "family": "webhooks",
+      "split": "dev",
+      "subject": "Webhook delivery log retention",
+      "alias": "callback courier journal",
+      "description": "How long our callback transport records remain available to support.",
+      "previous": "5 days",
+      "value": "19 days",
+      "queries": [
+        "Set webhook delivery log retention.",
+        "When should support lose access to the history of messages we pushed to vendors?",
+        "How long do we preserve the callback courier journal now?"
+      ]
+    },
+    {
+      "id": "search-index",
+      "family": "search",
+      "split": "dev",
+      "subject": "Search index rebuild cadence",
+      "alias": "midnight dictionary sweep",
+      "description": "Full regeneration of the site's document lookup index.",
+      "previous": "12 hours",
+      "value": "29 hours",
+      "queries": [
+        "Set the search index rebuild cadence.",
+        "How often should we regenerate the entire document lookup structure?",
+        "Reschedule the midnight dictionary sweep."
+      ]
+    },
+    {
+      "id": "search-cache",
+      "family": "search",
+      "split": "dev",
+      "subject": "Search result cache lifetime",
+      "alias": "query postcard expiry",
+      "description": "How long to reuse the answer to a repeated keyword lookup.",
+      "previous": "10 minutes",
+      "value": "43 minutes",
+      "queries": [
+        "Set the search result cache lifetime.",
+        "When should we discard a saved answer to a keyword lookup?",
+        "Update the expiry for a query postcard."
+      ]
+    },
+    {
+      "id": "search-snippet",
+      "family": "search",
+      "split": "dev",
+      "subject": "Search snippet character budget",
+      "alias": "teaser crop fence",
+      "description": "Maximum length of the preview excerpt shown under a search hit.",
+      "previous": "80 characters",
+      "value": "143 characters",
+      "queries": [
+        "What is the search snippet character budget?",
+        "How much text can appear in the excerpt under each matching document?",
+        "Apply the latest teaser crop fence."
+      ]
+    },
+    {
+      "id": "warehouse-raw",
+      "family": "warehouse",
+      "split": "dev",
+      "subject": "Raw warehouse event retention",
+      "alias": "bronze attic",
+      "description": "Deletion schedule for unprocessed events before transformation.",
+      "previous": "7 days",
+      "value": "34 days",
+      "queries": [
+        "Set raw warehouse event retention.",
+        "When can we discard incoming analytic records that have never been transformed?",
+        "Apply the bronze attic deletion policy."
+      ]
+    },
+    {
+      "id": "warehouse-rollup",
+      "family": "warehouse",
+      "split": "dev",
+      "subject": "Daily warehouse rollup retention",
+      "alias": "silver almanac",
+      "description": "Archive lifetime for aggregated day-level analytics.",
+      "previous": "90 days",
+      "value": "407 days",
+      "queries": [
+        "Set daily warehouse rollup retention.",
+        "How far back can analysts consult the per-day totals?",
+        "How long does the silver almanac last now?"
+      ]
+    },
+    {
+      "id": "warehouse-load",
+      "family": "warehouse",
+      "split": "dev",
+      "subject": "Warehouse import batch size",
+      "alias": "freight carriage limit",
+      "description": "Row count for loading source data into the analytics store in one unit.",
+      "previous": "500 rows",
+      "value": "761 rows",
+      "queries": [
+        "Configure the warehouse import batch size.",
+        "How many records should we send in one shipment to the analytics database?",
+        "Set the freight carriage limit for incoming data."
+      ]
+    },
+    {
+      "id": "helpdesk-first",
+      "family": "support",
+      "split": "dev",
+      "subject": "First support response target",
+      "alias": "greeting clock",
+      "description": "Time allowed before a customer receives the first human response.",
+      "previous": "3 hours",
+      "value": "47 minutes",
+      "queries": [
+        "Set the first support response target.",
+        "How quickly must someone acknowledge a newly opened help ticket?",
+        "Update the greeting clock target."
+      ]
+    },
+    {
+      "id": "helpdesk-close",
+      "family": "support",
+      "split": "dev",
+      "subject": "Resolved support ticket closure",
+      "alias": "quiet ticket timer",
+      "description": "Wait after marking a case resolved before closing it automatically.",
+      "previous": "2 days",
+      "value": "9 days",
+      "queries": [
+        "Set resolved support ticket closure delay.",
+        "How long can a solved help request sit before it gets closed automatically?",
+        "Apply the quiet ticket timer to solved cases."
+      ]
+    },
+    {
+      "id": "helpdesk-survey",
+      "family": "support",
+      "split": "dev",
+      "subject": "Support survey sampling",
+      "alias": "postcase lottery",
+      "description": "Frequency of sending satisfaction questionnaires after tickets close.",
+      "previous": "every fifth case",
+      "value": "every thirteenth case",
+      "queries": [
+        "Configure support survey sampling.",
+        "Which fraction of finished help requests gets a satisfaction questionnaire?",
+        "Set the postcase lottery frequency."
+      ]
+    },
+    {
+      "id": "invoice-pdf",
+      "family": "billing",
+      "split": "test",
+      "subject": "Invoice PDF retention",
+      "alias": "paper trail shelf",
+      "description": "Lifetime of rendered customer invoice documents in object storage.",
+      "previous": "90 days",
+      "value": "413 days",
+      "queries": [
+        "Configure invoice PDF retention.",
+        "When do we remove the printable bills we sent customers?",
+        "Set the shelf life of the paper trail shelf."
+      ]
+    },
+    {
+      "id": "invoice-draft",
+      "family": "billing",
+      "split": "test",
+      "subject": "Invoice draft expiration",
+      "alias": "pencil bill timeout",
+      "description": "How long an unfinished bill may wait before we discard it.",
+      "previous": "21 days",
+      "value": "37 days",
+      "queries": [
+        "Set invoice draft expiration.",
+        "When should an unissued, half-written customer bill be discarded?",
+        "Apply the pencil bill timeout from the old playbook."
+      ]
+    },
+    {
+      "id": "backup-photo",
+      "family": "media",
+      "split": "test",
+      "subject": "Photo backup region",
+      "alias": "still frame lifeboat",
+      "description": "Storage region for the disaster copy of still images.",
+      "previous": "oslo-2",
+      "value": "lima-7",
+      "queries": [
+        "Set the photo backup region.",
+        "Where should the disaster copy of uploaded photographs live?",
+        "Which region takes the still frame lifeboat now?"
+      ]
+    },
+    {
+      "id": "backup-video",
+      "family": "media",
+      "split": "test",
+      "subject": "Video backup region",
+      "alias": "moving reel lifeboat",
+      "description": "Storage region for the disaster copy of movie uploads.",
+      "previous": "oslo-3",
+      "value": "perth-4",
+      "queries": [
+        "Set the video backup region.",
+        "Where do we send spare copies of customer movies?",
+        "Select the destination for the moving reel lifeboat."
+      ]
+    },
+    {
+      "id": "runner-canary",
+      "family": "release",
+      "split": "test",
+      "subject": "Canary rollout observation window",
+      "alias": "scout watch",
+      "description": "Time to watch a small trial deployment before widening the release.",
+      "previous": "15 minutes",
+      "value": "38 minutes",
+      "queries": [
+        "Set the canary rollout observation window.",
+        "How long do we watch our first tiny group before rolling out to everyone?",
+        "Set the scout watch interval for the initial deployment."
+      ]
+    },
+    {
+      "id": "runner-rollback",
+      "family": "release",
+      "split": "test",
+      "subject": "Release rollback observation window",
+      "alias": "return watch",
+      "description": "Monitoring period immediately after undoing a failed production deployment.",
+      "previous": "20 minutes",
+      "value": "56 minutes",
+      "queries": [
+        "Set the release rollback observation window.",
+        "We just reverted a broken deploy. How long should the team keep watching?",
+        "Apply the return watch interval after a reversal."
+      ]
+    },
+    {
+      "id": "metrics-high",
+      "family": "metrics",
+      "split": "test",
+      "subject": "High resolution metrics retention",
+      "alias": "grain silo",
+      "description": "Lifetime of full-resolution measurements before downsampling.",
+      "previous": "3 days",
+      "value": "11 days",
+      "queries": [
+        "Set high resolution metrics retention.",
+        "How far back can operators inspect telemetry at its original granularity?",
+        "What lifetime is approved for the grain silo?"
+      ]
+    },
+    {
+      "id": "metrics-minute",
+      "family": "metrics",
+      "split": "test",
+      "subject": "Minute aggregate metrics retention",
+      "alias": "minute ledger",
+      "description": "Lifetime of telemetry that has been grouped into sixty-second buckets.",
+      "previous": "40 days",
+      "value": "93 days",
+      "queries": [
+        "Configure minute aggregate metrics retention.",
+        "When can we discard the one-minute summaries of our measurements?",
+        "Set the minute ledger expiry for rolled-up telemetry."
+      ]
+    },
+    {
+      "id": "dispatch-truck",
+      "family": "shipping",
+      "split": "test",
+      "subject": "Truck dispatch cutoff",
+      "alias": "asphalt bell",
+      "description": "Local departure cutoff for parcels carried by road.",
+      "previous": "16:00",
+      "value": "17:23",
+      "queries": [
+        "Set the truck dispatch cutoff.",
+        "What is the latest departure time for parcels leaving overland?",
+        "Apply the asphalt bell for road deliveries."
+      ]
+    },
+    {
+      "id": "dispatch-rail",
+      "family": "shipping",
+      "split": "test",
+      "subject": "Rail dispatch cutoff",
+      "alias": "platform bell",
+      "description": "Local departure cutoff for parcels traveling by freight train.",
+      "previous": "14:00",
+      "value": "15:41",
+      "queries": [
+        "Set the rail dispatch cutoff.",
+        "How late can consignments leave on the freight train?",
+        "Apply the platform bell for train consignments."
+      ]
+    },
+    {
+      "id": "library-loan",
+      "family": "library",
+      "split": "test",
+      "subject": "Library equipment loan term",
+      "alias": "gear checkout clock",
+      "description": "Maximum duration of a borrowed device before it must be returned.",
+      "previous": "7 days",
+      "value": "18 days",
+      "queries": [
+        "Set the library equipment loan term.",
+        "How long can a reader take a device home before returning it?",
+        "Apply the gear checkout clock for borrowed equipment."
+      ]
+    },
+    {
+      "id": "library-hold",
+      "family": "library",
+      "split": "test",
+      "subject": "Library equipment reservation hold",
+      "alias": "pickup shelf clock",
+      "description": "Time to collect a reserved device before another reader may claim it.",
+      "previous": "24 hours",
+      "value": "53 hours",
+      "queries": [
+        "Set the library equipment reservation hold.",
+        "How long do we keep a reserved device waiting for someone to collect it?",
+        "Apply the pickup shelf clock to an uncollected device."
+      ]
+    },
+    {
+      "id": "garden-east",
+      "family": "gardens",
+      "split": "test",
+      "subject": "East garden watering duration",
+      "alias": "sunrise hose",
+      "description": "Irrigation duration for the eastern planting beds.",
+      "previous": "9 minutes",
+      "value": "22 minutes",
+      "queries": [
+        "Set east garden watering duration.",
+        "How long should sprinklers run on the beds facing the rising sun?",
+        "Apply the sunrise hose setting."
+      ]
+    },
+    {
+      "id": "garden-west",
+      "family": "gardens",
+      "split": "test",
+      "subject": "West garden watering duration",
+      "alias": "sunset hose",
+      "description": "Irrigation duration for the western planting beds.",
+      "previous": "12 minutes",
+      "value": "27 minutes",
+      "queries": [
+        "Set west garden watering duration.",
+        "How long should sprinklers run on the beds facing the setting sun?",
+        "Apply the sunset hose setting."
+      ]
+    },
+    {
+      "id": "podcast-master",
+      "family": "audio",
+      "split": "test",
+      "subject": "Podcast master archive format",
+      "alias": "mix vault",
+      "description": "File format for lossless preservation of the final studio recording.",
+      "previous": "WAV-16",
+      "value": "FLAC-24",
+      "queries": [
+        "Set the podcast master archive format.",
+        "Which encoding preserves the finished studio recording at full quality?",
+        "Set the encoding for the mix vault."
+      ]
+    },
+    {
+      "id": "podcast-preview",
+      "family": "audio",
+      "split": "test",
+      "subject": "Podcast preview export format",
+      "alias": "audition envelope",
+      "description": "File format for a small review copy of an episode sent to guests.",
+      "previous": "MP3-96",
+      "value": "AAC-72",
+      "queries": [
+        "Set the podcast preview export format.",
+        "Which encoding should guests receive for a lightweight sample of an episode?",
+        "Set the encoding for the audition envelope."
+      ]
+    }
+  ],
+  "negatives": [
+    {
+      "family": "webhooks",
+      "split": "dev",
+      "kind": "near",
+      "text": "Set the signing key rotation interval for outbound webhook delivery."
+    },
+    {
+      "family": "webhooks",
+      "split": "dev",
+      "kind": "near",
+      "text": "What is the maximum payload size for an inbound callback?"
+    },
+    {
+      "family": "webhooks",
+      "split": "dev",
+      "kind": "ambiguous",
+      "text": "Set the webhook timer."
+    },
+    {
+      "family": "search",
+      "split": "dev",
+      "kind": "near",
+      "text": "How many replicas should a search index have?"
+    },
+    {
+      "family": "search",
+      "split": "dev",
+      "kind": "near",
+      "text": "Which search result cache eviction algorithm is approved?"
+    },
+    {
+      "family": "search",
+      "split": "dev",
+      "kind": "ambiguous",
+      "text": "What is the search limit?"
+    },
+    {
+      "family": "warehouse",
+      "split": "dev",
+      "kind": "near",
+      "text": "Which cloud region holds the raw warehouse events?"
+    },
+    {
+      "family": "warehouse",
+      "split": "dev",
+      "kind": "near",
+      "text": "What is the maximum number of concurrent warehouse imports?"
+    },
+    {
+      "family": "warehouse",
+      "split": "dev",
+      "kind": "ambiguous",
+      "text": "How long do we keep warehouse data?"
+    },
+    {
+      "family": "support",
+      "split": "dev",
+      "kind": "near",
+      "text": "Which queue should receive a reopened support ticket?"
+    },
+    {
+      "family": "support",
+      "split": "dev",
+      "kind": "near",
+      "text": "Which languages are approved for the support survey?"
+    },
+    {
+      "family": "support",
+      "split": "dev",
+      "kind": "ambiguous",
+      "text": "What is the support deadline?"
+    },
+    {
+      "family": "general-dev",
+      "split": "dev",
+      "kind": "unrelated",
+      "text": "What color is the new lobby wall?"
+    },
+    {
+      "family": "general-dev",
+      "split": "dev",
+      "kind": "unrelated",
+      "text": "Which telescope is approved for tonight?"
+    },
+    {
+      "family": "general-dev",
+      "split": "dev",
+      "kind": "unrelated",
+      "text": "Choose our official pottery glaze."
+    },
+    {
+      "family": "general-dev",
+      "split": "dev",
+      "kind": "unrelated",
+      "text": "What is our preferred sailcloth?"
+    },
+    {
+      "family": "billing",
+      "split": "test",
+      "kind": "near",
+      "text": "Set the invoice PDF compression level."
+    },
+    {
+      "family": "billing",
+      "split": "test",
+      "kind": "near",
+      "text": "Which currency is the default on an invoice draft?"
+    },
+    {
+      "family": "billing",
+      "split": "test",
+      "kind": "ambiguous",
+      "text": "When do we discard a bill?"
+    },
+    {
+      "family": "media",
+      "split": "test",
+      "kind": "near",
+      "text": "How frequently are photo backups taken?"
+    },
+    {
+      "family": "media",
+      "split": "test",
+      "kind": "near",
+      "text": "What is the retention period for video backups?"
+    },
+    {
+      "family": "media",
+      "split": "test",
+      "kind": "ambiguous",
+      "text": "Where do uploaded media backups go?"
+    },
+    {
+      "family": "release",
+      "split": "test",
+      "kind": "near",
+      "text": "How large should the canary cohort be?"
+    },
+    {
+      "family": "release",
+      "split": "test",
+      "kind": "near",
+      "text": "How many engineers must approve a release rollback?"
+    },
+    {
+      "family": "release",
+      "split": "test",
+      "kind": "ambiguous",
+      "text": "Set the deployment observation window."
+    },
+    {
+      "family": "metrics",
+      "split": "test",
+      "kind": "near",
+      "text": "Set the storage region for minute aggregate metrics."
+    },
+    {
+      "family": "metrics",
+      "split": "test",
+      "kind": "near",
+      "text": "What is the maximum number of distinct labels per metric?"
+    },
+    {
+      "family": "metrics",
+      "split": "test",
+      "kind": "ambiguous",
+      "text": "How long do we keep measurements?"
+    },
+    {
+      "family": "shipping",
+      "split": "test",
+      "kind": "near",
+      "text": "What is the truck dispatch weight limit?"
+    },
+    {
+      "family": "shipping",
+      "split": "test",
+      "kind": "near",
+      "text": "Which company operates our rail freight?"
+    },
+    {
+      "family": "shipping",
+      "split": "test",
+      "kind": "ambiguous",
+      "text": "What is the parcel departure cutoff?"
+    },
+    {
+      "family": "library",
+      "split": "test",
+      "kind": "near",
+      "text": "Set the late fee for a library equipment loan."
+    },
+    {
+      "family": "library",
+      "split": "test",
+      "kind": "near",
+      "text": "How many devices may one reader reserve?"
+    },
+    {
+      "family": "library",
+      "split": "test",
+      "kind": "ambiguous",
+      "text": "When does the equipment timer expire?"
+    },
+    {
+      "family": "gardens",
+      "split": "test",
+      "kind": "near",
+      "text": "Set the east garden fertilizer dose."
+    },
+    {
+      "family": "gardens",
+      "split": "test",
+      "kind": "near",
+      "text": "What time of day should west garden watering begin?"
+    },
+    {
+      "family": "gardens",
+      "split": "test",
+      "kind": "ambiguous",
+      "text": "How long should we water the garden?"
+    },
+    {
+      "family": "audio",
+      "split": "test",
+      "kind": "near",
+      "text": "Which editor signs off on the podcast master?"
+    },
+    {
+      "family": "audio",
+      "split": "test",
+      "kind": "near",
+      "text": "Set the maximum duration of a podcast preview."
+    },
+    {
+      "family": "audio",
+      "split": "test",
+      "kind": "ambiguous",
+      "text": "Which encoding should we use for the episode?"
+    },
+    {
+      "family": "general-test",
+      "split": "test",
+      "kind": "unrelated",
+      "text": "Which pigment goes on the observatory dome?"
+    },
+    {
+      "family": "general-test",
+      "split": "test",
+      "kind": "unrelated",
+      "text": "Where should the choir rehearse?"
+    },
+    {
+      "family": "general-test",
+      "split": "test",
+      "kind": "unrelated",
+      "text": "Name our standard bicycle saddle."
+    },
+    {
+      "family": "general-test",
+      "split": "test",
+      "kind": "unrelated",
+      "text": "What size loom belongs in the workshop?"
+    },
+    {
+      "family": "general-test",
+      "split": "test",
+      "kind": "unrelated",
+      "text": "Set the official chess tournament opening."
+    },
+    {
+      "family": "general-test",
+      "split": "test",
+      "kind": "unrelated",
+      "text": "Choose the approved trail marker shape."
+    },
+    {
+      "family": "general-test",
+      "split": "test",
+      "kind": "unrelated",
+      "text": "What is our preferred bread flour?"
+    },
+    {
+      "family": "general-test",
+      "split": "test",
+      "kind": "unrelated",
+      "text": "Which tide gauge should the sailing club use?"
+    }
+  ]
+}

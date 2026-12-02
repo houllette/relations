@@ -1,14 +1,15 @@
 # Relations roadmap
 
-**Draft for discussion · 1 December 2026.** Relations should make an embedded graph useful to an Elixir application as soon as it has something worth remembering. A caller should be able to record evidence, relate it to a decision, and later ask what supports that decision. The first consumer to design for is a Lemieux session that retrieves this history automatically. Each workflow should also run from ordinary Elixir code with a database owner and no agent runtime.
+**Milestone 1 implemented · 1 December 2026.** Relations should make an embedded graph useful to an Elixir application as soon as it has something worth remembering. A caller should be able to record evidence, relate it to a decision, and later ask what supports that decision. The first consumer to design for is a Lemieux session that retrieves this history automatically. Each workflow should also run from ordinary Elixir code with a database owner and no agent runtime.
 
 The Ecto analogy sets a long-term direction for composable operations, explicit data contracts, schema evolution and adapters. The immediate design target is Relate's Cypher through Relatex 0.3.x. A second engine would be the point to test which operations are portable across graph query languages.
 
-## What ships today
+## Available in this branch
 
 | Available | What callers can rely on | Starting point for the roadmap |
 | --- | --- | --- |
 | `Relations.Evidence` | Atomically record one immutable tool result per session and call ID. Identical retries succeed, conflicting content preserves the original, and exact lookup and paged session recall work after reopen. | Call IDs sort as strings. A chronological timeline needs an explicit sequence or timestamp. Source discovery and claims need their own graph relationships. [Implementation](lib/relations/evidence.ex) |
+| `Relations.Passage`, `Relations.Decision`, `Relations.Recall` | Record immutable citations, supersede a decision, and trace a text or vector match to its current answer in one authorized graph. | The host chooses when a result addresses the task and what to present. [Executable example](examples/source_backed_recall.exs) · [Experiment results](eval/recall/RESULTS.md) |
 | `Relations.Stores` | A local `Registry` and `DynamicSupervisor` share one Relatex owner per open workspace. Callers can close and reopen it, reacquire it after a crash, and get a capacity error when the configured count is full. | `open/2` returns a PID with a caller-coordinated lifetime. Automatic eviction needs a way to know when every user has finished. [Implementation](lib/relations/stores.ex) |
 | Executable Lemieux example | A fresh agent recovers the original observation after the source file is removed and the graph reopened. The host supplies the previous session ID. | Use this as the baseline for discovering evidence from the task alone. [Example](examples/lemieux_evidence.exs) |
 
@@ -36,7 +37,7 @@ The Ecto analogy sets a long-term direction for composable operations, explicit 
 - **Register evidence and its origin.** Accept a stable source ID, revision, authorized scope, locator and content or a host-managed immutable reference. A passage identifies a span of that revision. Give messages and tool observations the same citation interface. Link existing Evidence records directly so previously recorded calls remain usable. Return references that still resolve after close and reopen.
 - **Record a finding or decision.** The caller supplies a subject, decision key, text, source references and any predecessor. Write the decision and its support together. Preserve the observed material when a later decision supersedes it. A finding can cite several observations from different sessions. Support traversal in both directions, from a finding to its evidence and from a changed source to dependent findings.
 - **Recall with an explanation.** Offer exact subject lookup, full-text search, and optional hybrid retrieval with host-supplied vectors. Rank candidate passages, follow their graph connections to the current decision, deduplicate by stable reference and enforce caller bounds on results and expansion. Give callers a relevance threshold so an unrelated query can return nothing even when the index has a nearest neighbor. Return cited excerpts, retrieval method, ranks and traversed relationships. [Hybrid search guide](https://relatedb.ai/docs/guides/cypher/full-text-and-hybrid-search/)
-- **Make writes composable.** Specify which operations can join a caller-owned Relatex transaction. Today's `Evidence.record/2` starts its own batch. A callback that writes evidence, a decision and its links needs a single commit boundary. Exercise rollback and conflicts through the public transaction API while retaining the existing standalone call.
+- **Make writes composable.** Specify which operations can join a caller-owned Relatex transaction. A caller can pass its Relatex callback handle to `Evidence.record/2`, `Passage.put/4` and `Decision.record/2` for a single commit boundary. Exercise rollback and conflicts through the public transaction API while retaining the existing standalone call.
 
 **Acceptance example.** Use an obsolete retry decision, its correction in another session, and an unrelated note. A query phrased like the old decision must reach the correction and both sources. Check that an unrelated query can return nothing. Run a deterministic fixture with supplied vectors in CI, and compare lexical and hybrid retrieval with a real embedder in a separate experiment. The Lemieux evaluation owns whether this changes the model's answer.
 
@@ -103,12 +104,8 @@ The Relate 1.5 guide catalogs twenty use cases. Ten correspond directly to the c
 | Text-to-Cypher · Graph queries over MCP | Offer an optional integration example that publishes recipe descriptions, bounds read results and lets a host expose selected operations. Model prompting and tool permissions belong to the host. Direct Elixir workflows remain the entry point for passive memory. |
 | Neo4j subgraph mirror · Shared store across processes | Document how recipes consume a host-supplied imported subgraph or a supported read-only snapshot. Let Relate tooling handle transfer and store locking, and let the host coordinate refresh and topology. Demonstrate freshness on reopen. [Read-only stores](https://relatedb.ai/docs/guides/storage/read-only-and-follow/) |
 
-## First implementation decision
+## Milestone 1 closeout
 
-Start with three small changes that can be reviewed and exercised independently.
+The single-store recipe and executable example are ready for review. ExUnit covers transactions, competing corrections, graph isolation, durable citations and bounded traversal. A separate evaluation compares exact answers and unwanted evidence in fresh Lemieux sessions. Passive recall remains opt-in. The local extension controls selection and request projection, and the model's behavior is evaluated separately from the graph's provenance guarantees. [Results and limitations](eval/recall/RESULTS.md)
 
-1. Add revisioned source references and citation lookup. The first test should resolve an existing tool observation and a host-supplied text passage after reopen.
-2. Add decisions, support links and supersession in one store. The first example should follow the current decision back to two source passages, then reconstruct the earlier decision after a correction.
-3. Add bounded recall and a structured result that Lemieux can consume. Include the selected revision, excerpt and locator, the decision or inference it supports, the reason it matched and the traversal that brought it into the result. Compare exact, lexical and hybrid methods on the same questions, including unrelated ones.
-
-At that point the Lemieux experiment can begin with memory tools disabled. Its retrieval errors and measured costs can guide the next Relations change while the single-store fixture continues to serve ordinary Elixir callers.
+The next proposed Relations milestone is source ingestion and claim provenance. The first slice would take two versioned text sources, a host-provided extractor and one proposed connection, then show which claim needs review when a cited passage changes. The Lemieux integration has its own issue and can evolve against the single-store API. [Lemieux issue #236](https://github.com/houllette/lemieux/issues/236)
