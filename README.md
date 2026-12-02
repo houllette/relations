@@ -80,8 +80,10 @@ leaves the graph on disk. A later open recovers it. Reacquire the PID after an
 owner restarts. The limit counts open stores; size the graphs and the host's
 aggregate memory separately. The workspace capacity error comes from Relations.
 For contention within one open store, set `relatex_options: [max_in_flight: 16]`
-to bound outstanding operations. Relatex 0.2.x returns a retryable
-`Relatex.Overloaded` error when that store is full. A statement timeout applies to engine execution.
+to bound outstanding operations on its default connection. Relatex returns a
+retryable `Relatex.Overloaded` error when that connection reaches its limit.
+Additional sessions opened with `Relatex.connect/2` have their own admission
+limits. A statement timeout applies to engine execution.
 
 ## Who owns what?
 
@@ -89,7 +91,7 @@ to bound outstanding operations. Relatex 0.2.x returns a retryable
 | --- | --- |
 | Host application | Chooses the workspace boundary and persistent root, authenticates the caller, authorizes access before handing out a PID, and decides which tool data to retain. It runs the supervision tree and sets backup, restore, host recovery and overload policies. |
 | Relations | Routes a workspace key to one supervised local owner and limits active workspaces. Its recipes define graph labels and relationships, validate inputs and specify behaviors such as evidence idempotence and conflict handling. |
-| Relatex, the Elixir client | Opens the native database, owns its connection and converts Elixir values and engine errors. Queries and transaction batches share that connection. Client-level request admission belongs here. `relatex_options` configures the installed client for each workspace. |
+| Relatex, the Elixir client | Opens the native database and owns its default connection and additional live sessions. It converts values and engine errors, controls per-connection admission, and runs batch and callback transactions. `relatex_options` configures the installed client for each workspace. |
 | Relate, the embedded database engine | Executes Cypher and enforces constraints, isolation, commit and rollback. It owns the on-disk format, store locking, write-ahead log, checkpoints and crash recovery on the available storage. |
 
 Persist facts a later process should recover and traverse, such as a session,
