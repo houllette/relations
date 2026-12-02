@@ -9,6 +9,10 @@ its public Elixir API through the `relatex` 0.3.x Hex package.
 Relations.Evidence records and recalls agent tool results. Its live Lemieux
 example runs with `elixir examples/lemieux_evidence.exs`.
 
+Relations.Passage, Relations.Decision and Relations.Recall work within a
+host-authorized graph. Run `mix run examples/source_backed_recall.exs` to
+trace an older passage to a corrected decision and its supporting sources.
+
 Relations.Stores coordinates workspace keys, the open-store limit and local
 owner supervision. Route graph operations to the returned Relatex owner. Keep
 per-connection admission in Relatex and graph durability and transactions in

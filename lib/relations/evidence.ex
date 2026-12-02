@@ -75,30 +75,39 @@ defmodule Relations.Evidence do
   """
 
   @doc """
-  Atomically records one result and returns the stored evidence.
+  Atomically records one result and returns the stored evidence. Pass the handle
+  from a Relatex transaction callback to compose writes. A record conflict
+  rolls that transaction back, including any preceding writes.
 
   Concurrent callers sharing the database owner can safely retry the same
   record. Reusing its session and call IDs with different content returns
   `{:error, :conflict}` and preserves the original. Invalid input returns
   `{:error, {:invalid, field}}`. Engine errors are returned as `Relatex.Error`.
   """
-  @spec record(db :: GenServer.server(), evidence :: t()) ::
+  @spec record(db :: Relations.db(), evidence :: t()) ::
           {:ok, t()} | {:error, :conflict | read_error()}
   def record(db, %__MODULE__{} = evidence) do
     with :ok <- check_fields(evidence),
-         :ok <- validate(evidence),
-         {:ok, [result], _bookmark} <- Relatex.transaction(db, [{@record, params(evidence)}]),
+         :ok <- validate(evidence) do
+      Relations.Graph.run(db, &record_entry(&1, evidence))
+    else
+      {:error, reason} -> Relations.Graph.reject(db, reason)
+    end
+  end
+
+  def record(db, _evidence), do: Relations.Graph.reject(db, {:invalid, :evidence})
+
+  defp record_entry(tx, evidence) do
+    with {:ok, result} <- Relatex.query(tx, @record, params(evidence)),
          {:ok, stored} <- decode_one(result.rows) do
       if stored === evidence, do: {:ok, stored}, else: {:error, :conflict}
     end
   end
 
-  def record(_db, _evidence), do: {:error, {:invalid, :evidence}}
-
   @doc """
   Looks up one call by session and call ID. Returns `:not_found` for a missing call.
   """
-  @spec fetch(db :: GenServer.server(), session_id :: String.t(), call_id :: String.t()) ::
+  @spec fetch(db :: Relations.db(), session_id :: String.t(), call_id :: String.t()) ::
           {:ok, t()} | :not_found | {:error, read_error()}
   def fetch(db, session_id, call_id) do
     with :ok <- check_id(session_id, :session_id),
@@ -117,7 +126,7 @@ defmodule Relations.Evidence do
   an exhausted page returns `{:ok, []}`. Each page reads the current graph.
   New calls that sort before a previously consumed cursor require a fresh scan.
   """
-  @spec recall(db :: GenServer.server(), session_id :: String.t(), opts :: [recall_option()]) ::
+  @spec recall(db :: Relations.db(), session_id :: String.t(), opts :: [recall_option()]) ::
           {:ok, [t()]} | {:error, read_error()}
   def recall(db, session_id, opts \\ []) do
     with :ok <- check_id(session_id, :session_id),

@@ -1,6 +1,6 @@
 # Relations
 
-Relations gives Elixir applications reusable graph recipes for [Relate](https://relatedb.ai/). Use `Relations.Evidence` to record and recall a tool result with its provenance. Use `Relations.Stores` when one application needs a local graph per workspace. Both use the embedded [Relatex client](https://hex.pm/packages/relatex).
+Relations gives Elixir applications reusable graph recipes for [Relate](https://relatedb.ai/). Record a tool result with `Relations.Evidence`, or use `Relations.Recall` to trace an older passage to a current decision and its sources. Use `Relations.Stores` when one application needs a local graph per workspace. The recipes run through the embedded [Relatex client](https://hex.pm/packages/relatex).
 
 ## Record a tool result
 
@@ -45,6 +45,33 @@ IO.puts(entry.output)
 ```
 
 An exact lookup returns `:not_found` for an unknown call. Session recall returns an empty list when the page is exhausted. Pages sort by call ID in ascending string order, with an exclusive cursor, a default size of 50 and a maximum of 100. Each page reads the current graph. See the `Relations.Evidence` module documentation for the graph labels and properties you can query from your own application.
+
+## Find the current decision from an older source
+
+Install the recall schema in an authorized graph with `Relations.Recall.install(db)`. For hybrid search, pass `dimensions: 384` (or your embedder's output dimension) and use the same model for passage and query vectors. A graph is the authorization boundary for these operations. The caller chooses the store, immutable source revisions, locators and excerpts to retain.
+
+```elixir
+alias Relations.{Decision, Passage, Recall}
+
+:ok = Recall.install(db)
+ref = {"worker-guide", "rev-1", "lines 12–13"}
+{:ok, _} = Passage.put(db, ref, {:text, "Exponential backoff uses profile amber."})
+{:ok, _} = Decision.record(db, %Decision{id: "queue-v1", subject: "queue worker",
+  text: "Use amber.", sources: [ref]})
+
+review = {"release-review", "message-8", "body"}
+{:ok, _} = Passage.put(db, review, {:uri, "urn:review:message-8", "Approved quartz."})
+{:ok, _} = Decision.record(db, %Decision{id: "queue-v2", subject: "queue worker",
+  text: "Use quartz.", sources: [review], supersedes: "queue-v1"})
+
+{:ok, [hit]} = Recall.search(db, "backoff")
+["queue-v1", "queue-v2"] = hit.path
+"Use quartz." = hit.decision.text
+```
+
+`hit.match.text` preserves the wording that matched the query, including a retired term. `hd(hit.path)` identifies the decision revision it supported. Use `hit.citations` when citing the current decision. The per-method ranks and native scores explain the match. Use `Recall.subject/3` for exact lookup, `Decision.fetch/2` for an earlier decision, `Decision.dependents/3` to find decisions that directly cite a passage, and `Passage.fetch/2` to resolve its full retained text. Search options bound candidate counts, successor hops and excerpt lengths. Tune relevance thresholds with representative questions, including questions that should produce an empty result.
+
+To cite existing tool output, pass `{:evidence, session_id, call_id}` to `Passage.put/4`. Pass a Relatex callback transaction handle to atomically record evidence, passages and a decision. A conflict aborts the callback. Run `mix run examples/source_backed_recall.exs` for a complete example with two sources, a correction and supplied vectors.
 
 ## Manage multiple workspaces
 
