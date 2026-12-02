@@ -27,7 +27,7 @@ defmodule Relations.MixProject do
 
   defp deps do
     [
-      {:relatex, "~> 0.2.0"},
+      {:relatex, "~> 0.3.0"},
       {:tidewave, "~> 0.8", only: :dev},
       {:bandit, "~> 1.0", only: :dev},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
